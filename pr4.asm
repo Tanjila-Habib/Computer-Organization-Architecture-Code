@@ -1,0 +1,69 @@
+.MODEL SMALL
+.STACK 100H
+.DATA
+MSG1 DB "ENTER A CHARACTER: $"
+MSG2 DB "CONVERTED CHARACTER: $" 
+MSG3 DB "NOT IN RANGE"
+.CODE
+MAIN PROC   
+    MOV AX,@DATA
+    MOV DS,AX
+    
+    MOV AH,9 
+    LEA DX,MSG1
+    INT 21H
+    
+    MOV AH,1
+    INT 21H
+    MOV BL,AL
+    
+    MOV AH,2
+    MOV DL,10D
+    INT 21H
+    MOV DL,13D
+    INT 21H
+    
+    MOV AH,9 
+    LEA DX,MSG2
+    INT 21H
+    
+    CMP BL,61H  
+    JGE PRINTLOW 
+   
+    CMP BL,41H
+    JGE PRINTHIGH
+    JMP EXIT
+    
+    PRINTLOW:
+    CMP BL,7AH
+    JLE PRINTCHAR 
+    
+    PRINTHIGH:
+    CMP BL,5AH
+    JLE PRINTLOW_CHAR
+    JMP EXIT 
+    
+    PRINTCHAR:
+    SUB BL,20H
+    MOV DL,BL
+    MOV AH,2
+    INT 21H  
+    JMP EXIT
+    PRINTLOW_CHAR:
+    ADD BL,20H
+    MOV DL,BL
+    MOV AH,2 
+    INT 21H
+    JMP EXIT
+    EXIT:
+    MOV AH,9
+    LEA DX,MSG3
+    INT 21H
+    
+    MOV AH,4CH
+    INT 21H
+    
+    
+    
+    MAIN ENDP
+END MAIN 
